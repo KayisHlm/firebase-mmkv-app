@@ -1,5 +1,5 @@
 import { db } from '@/lib/firebase';
-import { addDoc, collection, doc, getDoc, getDocs, onSnapshot, orderBy, query, QueryDocumentSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, onSnapshot, orderBy, query, QueryDocumentSnapshot, serverTimestamp, updateDoc } from 'firebase/firestore';
 
 export type Mahasiswa = {
   id?: string;
@@ -47,4 +47,9 @@ export async function getMahasiswa(id: string): Promise<Mahasiswa | null> {
 export async function updateMahasiswa(id: string, data: Partial<Omit<Mahasiswa, 'id'>>) {
   const ref = doc(db, 'users', id);
   await updateDoc(ref, { ...data });
+}
+
+export async function deleteMahasiswa(id: string) {
+  const ref = doc(db, 'users', id);
+  await deleteDoc(ref);
 }

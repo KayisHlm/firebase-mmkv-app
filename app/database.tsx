@@ -3,7 +3,7 @@ import { ThemedView } from '@/components/themed-view';
 import { Colors, Fonts } from '@/constants/theme';
 import { useAuth } from '@/contexts/AuthContext';
 import { useColorScheme } from '@/hooks/use-color-scheme';
-import { fetchMahasiswaList, Mahasiswa, subscribeMahasiswaList } from '@/services/mahasiswa';
+import { deleteMahasiswa, fetchMahasiswaList, Mahasiswa, subscribeMahasiswaList } from '@/services/mahasiswa';
 import { Link, useNavigation, useRouter } from 'expo-router';
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { FlatList, RefreshControl, StyleSheet, TouchableOpacity, View } from 'react-native';
@@ -42,12 +42,12 @@ export default function DatabasePage() {
     navigation.setOptions({
       headerTitle: 'Database Mahasiswa',
       headerLeft: () => (
-        <TouchableOpacity
+        <ThemedText
+          type="link"
           onPress={async () => { await logout(); router.replace('/'); }}
-          style={[styles.logout, { backgroundColor: Colors[theme].tint, borderColor: Colors[theme].tint }]}
         >
-          <ThemedText type="defaultSemiBold" lightColor="#fff" darkColor="#000">Logout</ThemedText>
-        </TouchableOpacity>
+          Logout
+        </ThemedText>
       ),
     });
   }, [navigation, theme, user, logout, router]);
@@ -63,6 +63,7 @@ export default function DatabasePage() {
 
   return (
     <ThemedView style={styles.container}>
+      <ThemedText style={styles.welcome}>Welcome, {user?.email ?? 'user'}</ThemedText>
       
       <Link href="/add-mahasiswa" style={[styles.addButton, { borderColor: Colors[theme].tint }]}> 
         <ThemedText type="defaultSemiBold">+ Tambah Mahasiswa</ThemedText>
@@ -90,14 +91,25 @@ export default function DatabasePage() {
                 <ThemedText style={[styles.nim, { color: Colors[theme].icon }]}>{item.nim}</ThemedText>
               </View>
               {item.id ? (
-                <Link href={`/edit-mahasiswa/${item.id}`} style={styles.editBtn}>
-                  <ThemedText type="link">Edit</ThemedText>
-                </Link>
+                <View style={styles.rowActions}>
+                  <Link href={`/edit-mahasiswa/${item.id}`} style={styles.editBtn}>
+                    <ThemedText type="link">Edit</ThemedText>
+                  </Link>
+                  <TouchableOpacity
+                    onPress={async () => { await deleteMahasiswa(item.id!); }}
+                    style={styles.deleteBtn}
+                  >
+                    <ThemedText type="defaultSemiBold" lightColor="#c00" darkColor="#f55">Hapus</ThemedText>
+                  </TouchableOpacity>
+                </View>
               ) : null}
             </View>
           )}
         />
       )}
+      <Link href="/add-user" style={styles.fabAddUser}>
+        <ThemedText type="defaultSemiBold" lightColor="#fff" darkColor="#000">Tambah User</ThemedText>
+      </Link>
     </ThemedView>
   );
 }
@@ -112,19 +124,11 @@ const styles = StyleSheet.create({
   avatar: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2 },
   cardBody: { flex: 1 },
   editBtn: { paddingHorizontal: 8, paddingVertical: 6 },
-  logout: {
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 12,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 3 },
-    elevation: 3,
-  },
+  rowActions: { flexDirection: 'row', gap: 8 },
+  deleteBtn: { paddingHorizontal: 8, paddingVertical: 6, borderRadius: 8, borderWidth: 1, borderColor: '#f0c0c0' },
+  logout: {},
   nim: { fontFamily: Fonts.mono },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  welcome: { alignSelf: 'center', marginBottom: 8 },
+  fabAddUser: { position: 'absolute', bottom: 24, alignSelf: 'center', paddingHorizontal: 16, paddingVertical: 12, borderRadius: 999, borderWidth: 2, borderColor: '#000', backgroundColor: '#0a7ea4' },
 });
